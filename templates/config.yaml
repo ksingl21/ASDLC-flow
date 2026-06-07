@@ -1,0 +1,52 @@
+# agentic-sdlc configuration
+#
+# Models use LiteLLM naming. Examples:
+#   anthropic/claude-sonnet-4-5
+#   openai/gpt-4o
+#   gemini/gemini-1.5-pro
+#   ollama/deepseek-coder-v2
+#
+# Put your API keys in environment variables, e.g.:
+#   export ANTHROPIC_API_KEY=...
+#   export OPENAI_API_KEY=...
+#   export GEMINI_API_KEY=...
+
+agents:
+  pm:
+    model: ""           # fill in: e.g. anthropic/claude-sonnet-4-5
+    temperature: 0.3
+
+  architect:
+    model: ""
+    temperature: 0.2
+    mode: solution      # enterprise | solution | technical
+
+  uiux_designer:
+    model: ""
+    temperature: 0.4
+    enabled: auto       # auto | always | never
+
+  developer:
+    model: ""
+    fallback_model: ""  # optional second model
+    temperature: 0.2
+
+  tester:
+    model: ""
+    temperature: 0.3
+
+  judge:
+    model: ""
+    temperature: 0.0
+    step_retries: 2
+    dev_step_retries: 3
+
+loop:
+  max_e2e_retries: 1
+
+budget:
+  max_usd_per_run: 5.00
+
+artifacts_dir: .agents/artifacts
+business_rules_file: .agents/business_rules.md
+universal_checklist_file: .agents/universal_checklist.md
