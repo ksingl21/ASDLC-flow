@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 class Status(str, Enum):
     PASS = "pass"
+    WARN = "warn"          # minor issues; proceed but surface to the human
     FAIL = "fail"
     NEEDS_HUMAN = "needs_human"
 
@@ -21,6 +22,12 @@ class Status(str, Enum):
 class JudgeMode(str, Enum):
     STEP = "step"
     E2E = "e2e"
+
+
+class PermissionRequest(BaseModel):
+    """Raised by the Tester when it needs a non-allowlisted command/install."""
+    reason: str
+    command: str
 
 
 class MessageEnvelope(BaseModel):
@@ -35,13 +42,21 @@ class MessageEnvelope(BaseModel):
     retry_target: Optional[str] = None     # judge sets this on FAIL
     retry_count: int = 0
 
+    # Triage routing
+    request_type: Optional[str] = None     # patch | backend_feature | frontend_feature | full
+    pipeline_route: list[str] = Field(default_factory=list)  # ordered producer agent names
+
     # Findings (used by judge; producers may also list known limitations)
     issues: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
 
     # Flags
     has_frontend: Optional[bool] = None    # architect sets this
     needs_human: bool = False
+
+    # Tester escalation
+    permission_request: Optional[PermissionRequest] = None
 
     # Judge-specific
     mode: Optional[JudgeMode] = None
@@ -53,7 +68,11 @@ class MessageEnvelope(BaseModel):
     output_tokens: int = 0
 
     def is_pass(self) -> bool:
-        return self.status == Status.PASS
+        # WARN is a soft pass: the pipeline proceeds but the human is notified.
+        return self.status in (Status.PASS, Status.WARN)
+
+    def is_warn(self) -> bool:
+        return self.status == Status.WARN
 
     def is_fail(self) -> bool:
         return self.status == Status.FAIL

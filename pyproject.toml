@@ -26,5 +26,10 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentic_sdlc"]
 
+# Ship the project templates inside the wheel so non-editable installs can
+# `agents init`. In editable/dev installs the repo-root templates/ is used.
+[tool.hatch.build.targets.wheel.force-include]
+"templates" = "agentic_sdlc/templates"
+
 [tool.hatch.build.targets.sdist]
 include = ["src", "templates", "README.md", "pyproject.toml"]

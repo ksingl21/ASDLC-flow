@@ -4,6 +4,7 @@ from .uiux_designer import UIUXDesignerAgent
 from .developer import DeveloperAgent
 from .tester import TesterAgent
 from .judge import JudgeAgent
+from .triage import TriageAgent
 
 __all__ = [
     "PMAgent",
@@ -12,4 +13,5 @@ __all__ = [
     "DeveloperAgent",
     "TesterAgent",
     "JudgeAgent",
+    "TriageAgent",
 ]
