@@ -315,28 +315,35 @@ Once Phase 2 ships, the same Hatchet pipeline is also reachable via:
 
 ## Phase 1 Implementation Priority
 
-### Phase 1a — Walking Skeleton (1-2 weeks)
-1.  [ ] **LiteLLM proxy:** Set up locally with Anthropic + Gemini + OpenAI + Ollama.
-2.  [ ] **Envelope + LLM client:** `envelope.py` dataclass, `llm_client.py` wrapper.
-3.  [ ] **Orchestrator v0:** Sequential loop, no HITL, hardcoded full pipeline mode.
-4.  [ ] **All 6 agents (minimal):** System prompts only, whole-file writes (no Aider yet).
-5.  [ ] **Judge v1:** Single-pass evaluation, just to validate the flow.
-6.  [ ] **CLI v0:** `python run.py "feature"` → produces artifacts.
-7.  [ ] **End-to-end smoke test:** One feature, one mode, prove the pipeline works.
+### Phase 1a — Walking Skeleton ✅ COMPLETE
+1.  [x] **LiteLLM proxy:** `llm_client.py` routes via LiteLLM (Anthropic/OpenAI/Gemini/Ollama).
+2.  [x] **Envelope + LLM client:** `envelope.py` model, `llm_client.py` wrapper.
+3.  [x] **Orchestrator v0:** Sequential loop with per-step + E2E Judge.
+4.  [x] **All 6 agents (minimal):** System prompts + whole-file writes.
+5.  [x] **Judge v1:** Single-pass evaluation (now upgraded — see 16).
+6.  [x] **CLI v0:** `agents run "feature"` → produces artifacts.
+7.  [x] **End-to-end smoke test:** Mocked-LLM pipeline test green.
 
-### Phase 1b — Risk Mitigations (2-4 weeks)
-8.  [ ] **Per-run isolation:** `runs/{run_id}/` workspaces + lockfile + meta.json.
-9.  [ ] **Git ops:** Scratch branch creation, hard-reset on Judge fail / backtrack.
-10. [ ] **Aider integration:** Replace whole-file writes with `aider.coders.Coder` in Developer.
-11. [ ] **Docker sandbox:** `sandbox.py` lifecycle + allowlist + no-network default.
-12. [ ] **Context Gatherer:** RepoMap (Aider) + lazy `read_file` tool + secret redaction.
-13. [ ] **Triage agent:** Mode-routes pipeline (patch / backend / frontend / full).
-14. [ ] **HITL tiers:** `--mode {guided|assisted|dry-run|auto}` gates in `hitl.py`.
-15. [ ] **Backtrack:** Artifact versioning + git reset to target agent's state.
-16. [ ] **Two-pass Judge + universal checklist:** Checklist Extraction + Atomic Verification.
-17. [ ] **Tester `request_permission` tool:** HITL interceptor for non-allowlisted commands.
-18. [ ] **Budget controller:** Per-run `$USD` tracker with hard-pause at config threshold.
-19. [ ] **Irreversibility guardrails:** Block DB migrations, publishes, main-branch ops until Judge pass.
+### Phase 1b — Risk Mitigations ✅ COMPLETE
+8.  [x] **Per-run isolation:** `runs/{run_id}/` workspaces + `.lock` + `meta.json` + resume.
+9.  [x] **Git ops:** `git_ops.py` scratch branch, commit-per-step, hard-reset on fail / backtrack.
+10. [x] **Code-to-disk:** Developer writes real files via `code_writer.py` (inline backend).
+        Optional `aider` backend behind a config flag; falls back to inline if not installed.
+11. [x] **Sandbox:** `sandbox.py` Docker backend + Local subprocess fallback (`make_sandbox`).
+12. [x] **Context Gatherer:** `context_manager.py` tree/manifests/symbol-index + lazy `read_file`
+        + secret redaction + hard-deny + path jail.
+13. [x] **Triage agent:** `triage.py` routes patch / backend / frontend / full.
+14. [x] **HITL tiers:** `--mode {guided|assisted|dry-run|auto}` gates in `hitl.py` (A/R/B/E).
+15. [x] **Backtrack:** Artifact versioning to `history/` + git reset to target agent's state.
+16. [x] **Two-pass Judge + universal checklist:** Checklist Extraction + Atomic Verification, with `warn`.
+17. [x] **Tester `request_permission` tool:** Sandbox `CommandPolicy` + HITL permission interceptor.
+18. [x] **Budget controller:** `budget.py` per-run `$USD` tracker, warn threshold + hard-pause.
+19. [x] **Irreversibility guardrails:** Sandbox deny-list blocks migrations/publishes/destructive git.
+
+> Notes: the `aider` and `docker` integrations are wired as **optional backends** — the tool
+> works out of the box with the inline code-writer and a local sandbox, and transparently
+> upgrades when `aider-chat` / Docker are present. Phase 2 (Hatchet, RAG, REST/MCP, Mem0,
+> LangFuse, Cedar) is not yet started.
 
 ---
 

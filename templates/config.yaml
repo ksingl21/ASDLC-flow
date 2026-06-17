@@ -30,6 +30,8 @@ agents:
     model: ""
     fallback_model: ""  # optional second model
     temperature: 0.2
+    backend: inline     # inline (parse implementation.md -> files) | aider
+    apply_to_disk: true # write the produced code files into the worktree
 
   tester:
     model: ""
@@ -41,11 +43,47 @@ agents:
     step_retries: 2
     dev_step_retries: 3
 
+# Human-in-the-loop gating.
+#   guided   - pause at every agent
+#   assisted - pause at architect, developer, tester (default)
+#   dry-run  - pause only at the final Judge
+#   auto     - no interactive pauses; honor needs_human / budget only
+hitl:
+  mode: assisted
+  remember_approvals: false
+
+# Triage routes the request to the minimal safe pipeline.
+triage:
+  enabled: true
+  model: ""             # optional; falls back to the pm model
+
+# Git isolation: each run gets a scratch branch; main is never touched.
+git:
+  enabled: true
+  branch_prefix: agents
+
+# Sandboxed command execution for lint/test.
+#   backend: auto -> docker if available, else local subprocess
+sandbox:
+  backend: auto         # auto | docker | local | none
+  image: python:3.12-slim
+  network: false
+  timeout_seconds: 300
+
+# Workspace context fed to agents (lazy, secret-redacted).
+context:
+  enabled: true
+  max_files_per_agent: 20
+  max_lines_per_file: 2000
+  tree_depth: 3
+  readme_head_lines: 100
+
 loop:
   max_e2e_retries: 1
 
 budget:
   max_usd_per_run: 5.00
+  warn_usd: 3.00
 
 artifacts_dir: .agents/artifacts
 business_rules_file: .agents/business_rules.md

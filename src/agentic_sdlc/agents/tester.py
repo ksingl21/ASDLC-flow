@@ -15,6 +15,9 @@ Read the PRD, architecture, and implementation. Produce test_plan.md with:
 5. **Test Code** — for each unit/integration case, provide runnable test code
    (matching the project's framework — pytest, jest, etc.) in fenced code blocks
    with the target file path on the line above each fence.
+6. **Test Command** — the single shell command that runs this suite, on its own
+   line in the exact form:  `Test Command: <command>`  (e.g.
+   `Test Command: python -m pytest -q`). The orchestrator runs this in a sandbox.
 
 Every acceptance criterion in the PRD must be covered by at least one test case."""
 

@@ -2,7 +2,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentic_sdlc.config import AgentConfig, BudgetConfig, Config, LoopConfig
+from agentic_sdlc.config import (
+    AgentConfig,
+    BudgetConfig,
+    Config,
+    ContextConfig,
+    GitConfig,
+    HITLConfig,
+    LoopConfig,
+    SandboxConfig,
+    TriageConfig,
+)
 
 
 def make_config(project_root: Path, *, uiux_enabled: str = "auto") -> Config:
@@ -20,6 +30,12 @@ def make_config(project_root: Path, *, uiux_enabled: str = "auto") -> Config:
         agents=agents,
         loop=LoopConfig(max_e2e_retries=0),
         budget=BudgetConfig(max_usd_per_run=5),
+        # Keep the core producer+judge tests isolated from Phase 1b subsystems.
+        hitl=HITLConfig(mode="auto"),
+        triage=TriageConfig(enabled=False),
+        sandbox=SandboxConfig(backend="none"),
+        git=GitConfig(enabled=False),
+        context=ContextConfig(enabled=False),
         project_root=project_root,
     )
 
